@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::BTreeMap,
     sync::{Arc, Weak},
 };
 
@@ -43,7 +43,7 @@ impl HandCapabilities for Device {
                     .await
                     .ok()
                     .and_then(|value| {
-                        serde_json::from_value::<HashMap<String, HandPermission>>(value).ok()
+                        serde_json::from_value::<BTreeMap<String, HandPermission>>(value).ok()
                     }),
                 None => None,
             }

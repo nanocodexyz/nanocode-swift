@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::BTreeMap,
     ffi::c_void,
     path::PathBuf,
     sync::{
@@ -51,7 +51,7 @@ pub struct Start {
 
 pub struct Host {
     outlet: Outlet,
-    calls: Atom<HashMap<u64, Arc<Slot<Pending>>>>,
+    calls: Atom<BTreeMap<u64, Arc<Slot<Pending>>>>,
     next: AtomicU64,
     pub data_dir: PathBuf,
     pub storage: OnceCell<Arc<Storage>>,
@@ -60,7 +60,7 @@ pub struct Host {
     pub runners: Runners,
     pub payments: Payments,
     pub rules: Atom<Vec<String>>,
-    pub logins: Atom<HashMap<String, Arc<Slot<McpLogin>>>>,
+    pub logins: Atom<BTreeMap<String, Arc<Slot<McpLogin>>>>,
     pub shell: Arc<Shell>,
 }
 

@@ -1,5 +1,5 @@
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::BTreeMap,
     path::{Path, PathBuf},
     sync::{Arc, Weak},
 };
@@ -56,7 +56,7 @@ pub struct Running {
 }
 
 #[derive(Default)]
-pub struct Hands(Atom<HashMap<String, Arc<Running>>>);
+pub struct Hands(Atom<BTreeMap<String, Arc<Running>>>);
 
 impl Hands {
     pub async fn stop_all(&self) {
@@ -188,6 +188,7 @@ pub async fn start(host: &Arc<Host>, start: Start) -> Result<Value, String> {
     }
     let activity = hand.activity();
     let id = start.id.clone();
+    assert!(!id.is_empty(), "hand id must not be empty");
     let weak: Weak<Host> = Arc::downgrade(host);
     let events = weak.clone();
     let event_id = id.clone();

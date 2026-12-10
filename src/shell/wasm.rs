@@ -1,6 +1,6 @@
 use std::{
     cell::{Cell, RefCell},
-    collections::HashMap,
+    collections::BTreeMap,
     ffi::c_void,
     ptr::NonNull,
     rc::Rc,
@@ -39,11 +39,11 @@ struct Cached {
 
 struct State {
     engine: Engine,
-    modules: HashMap<u64, Module>,
-    instances: HashMap<u64, Shared>,
-    callbacks: HashMap<u64, Vec<Persistent<Function<'static>>>>,
-    buffers: HashMap<(u64, String), Cached>,
-    defaults: HashMap<u64, String>,
+    modules: BTreeMap<u64, Module>,
+    instances: BTreeMap<u64, Shared>,
+    callbacks: BTreeMap<u64, Vec<Persistent<Function<'static>>>>,
+    buffers: BTreeMap<(u64, String), Cached>,
+    defaults: BTreeMap<u64, String>,
     next: u64,
 }
 
@@ -53,11 +53,11 @@ impl State {
         config.compilation_mode(CompilationMode::Lazy);
         Self {
             engine: Engine::new(&config),
-            modules: HashMap::new(),
-            instances: HashMap::new(),
-            callbacks: HashMap::new(),
-            buffers: HashMap::new(),
-            defaults: HashMap::new(),
+            modules: BTreeMap::new(),
+            instances: BTreeMap::new(),
+            callbacks: BTreeMap::new(),
+            buffers: BTreeMap::new(),
+            defaults: BTreeMap::new(),
             next: 0,
         }
     }

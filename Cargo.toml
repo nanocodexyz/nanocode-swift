@@ -17,7 +17,7 @@ doctest = false
 bench = false
 
 [dependencies]
-nanocode = { path = "../nanocodex/crates/nanocode", default-features = false, features = ["local-cells"] }
+nanocode = { path = "../nanocodex/crates/nanocode", default-features = false, features = ["local-cells", "subagents"] }
 nanocode-code-mode = { path = "../nanocodex/crates/runtime/code-mode" }
 nanocode-sync = { path = "../nanocodex/crates/core/sync" }
 nanocode-process-contracts = { path = "../nanocodex/crates/core/process" }
@@ -80,6 +80,10 @@ rustpython-unicode = { path = "../nanocodex/crates/patches/rustpython-unicode" }
 rustpython-vm = { path = "../nanocodex/crates/patches/rustpython-vm" }
 rustpython-wtf8 = { path = "../nanocodex/crates/patches/rustpython-wtf8" }
 unicode-normalization = { path = "../nanocodex/crates/core/unicode-normalization" }
+itoa = { path = "../nanocodex/crates/core/itoa" }
+memchr = { path = "../nanocodex/crates/core/memchr" }
+indexmap = { path = "../nanocodex/crates/core/indexmap" }
+
 
 [profile.dev]
 debug = false

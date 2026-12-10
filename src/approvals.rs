@@ -1,5 +1,5 @@
 use std::{
-    collections::HashSet,
+    collections::BTreeSet,
     future::Future,
     path::{Path, PathBuf},
     pin::Pin,
@@ -56,7 +56,7 @@ pub struct Gate {
     sandbox: Option<(PathBuf, PathBuf)>,
     observe: bool,
     mode: Atom<Mode>,
-    allowed_mcp: Atom<HashSet<String>>,
+    allowed_mcp: Atom<BTreeSet<String>>,
 }
 
 impl Gate {
@@ -67,6 +67,10 @@ impl Gate {
         observe: bool,
         sandboxed: bool,
     ) -> Arc<Self> {
+        assert!(
+            !workspace.as_os_str().is_empty(),
+            "gate workspace must not be empty"
+        );
         Arc::new(Self {
             host: Arc::downgrade(host),
             sandbox: sandboxed
@@ -407,6 +411,9 @@ impl Tool for Gated {
             let name = self.inner.definition().name().to_owned();
             let (json, patch) = match &input {
                 ToolInput::Function(json) => {
+                    (serde_json::from_str(json.get()).unwrap_or_default(), "")
+                }
+                ToolInput::SharedFunction(json) => {
                     (serde_json::from_str(json.get()).unwrap_or_default(), "")
                 }
                 ToolInput::Freeform(text) => (Value::Null, text.as_str()),

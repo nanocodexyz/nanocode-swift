@@ -1,6 +1,6 @@
 use std::{
     cell::RefCell,
-    collections::{BTreeMap, HashMap},
+    collections::BTreeMap,
     fs::{File, OpenOptions, Permissions},
     io::{ErrorKind, Write as _},
     os::unix::fs::PermissionsExt as _,
@@ -349,10 +349,10 @@ fn coder(format: &str, decompress: bool) -> Option<Box<dyn Coder>> {
 #[derive(Default)]
 struct State {
     timers: BTreeMap<(Instant, u64), Persistent<Function<'static>>>,
-    deadlines: HashMap<u64, Instant>,
-    buffers: HashMap<u64, Vec<u8>>,
-    coders: HashMap<u64, Box<dyn Coder>>,
-    replies: HashMap<u64, oneshot::Sender<Result<Ran, String>>>,
+    deadlines: BTreeMap<u64, Instant>,
+    buffers: BTreeMap<u64, Vec<u8>>,
+    coders: BTreeMap<u64, Box<dyn Coder>>,
+    replies: BTreeMap<u64, oneshot::Sender<Result<Ran, String>>>,
     next: u64,
 }
 

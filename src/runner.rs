@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::BTreeMap,
     path::PathBuf,
     sync::{Arc, Weak},
 };
@@ -48,7 +48,7 @@ struct Running {
 }
 
 #[derive(Default)]
-pub struct Runners(Atom<HashMap<String, Arc<Running>>>);
+pub struct Runners(Atom<BTreeMap<String, Arc<Running>>>);
 
 impl Runners {
     pub async fn stop_all(&self) {
@@ -125,6 +125,7 @@ pub async fn start(host: &Arc<Host>, start: Start) -> Result<Value, String> {
         url: start.url,
     });
     let id = start.id;
+    assert!(!id.is_empty(), "runner id must not be empty");
     if let Some(previous) = host
         .runners
         .0

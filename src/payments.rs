@@ -1,5 +1,5 @@
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::BTreeMap,
     path::PathBuf,
     sync::{
         Arc, OnceLock, Weak,
@@ -100,7 +100,7 @@ struct Ledger {
 
 struct Inner {
     wallet: Atom<Option<Wallet>>,
-    services: Atom<HashMap<String, (u64, TempoAccountsProvider)>>,
+    services: Atom<BTreeMap<String, (u64, TempoAccountsProvider)>>,
     generations: AtomicU64,
     events: ClientEvents,
     ledger: Atom<Ledger>,
@@ -202,14 +202,14 @@ impl Payments {
             source,
             generation,
         }));
-        self.0.services.set(HashMap::new());
+        self.0.services.set(BTreeMap::new());
         self.changed();
         Ok(())
     }
 
     pub fn forget(&self) {
         self.0.wallet.set(None);
-        self.0.services.set(HashMap::new());
+        self.0.services.set(BTreeMap::new());
         self.changed();
     }
 
@@ -488,7 +488,10 @@ impl Layer for Mpp {
             self.preconnect(generation, &wallet).await;
             let mut paid = reqwest::Request::new(to_http_method(&request.method)?, url);
             *paid.headers_mut() = to_http_headers(&request.headers);
-            *paid.body_mut() = Some(Vec::<u8>::from(request.body).into());
+            *paid.body_mut() = request
+                .body
+                .as_bytes()
+                .map(|b| reqwest::Body::from(b.to_vec()));
             let mut exchange = NextExchange {
                 next,
                 client: self.client.clone(),

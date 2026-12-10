@@ -1,6 +1,6 @@
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeMap, HashMap},
+    collections::BTreeMap,
     ffi::OsStr,
     fs::{DirBuilder, OpenOptions},
     io::{self, Write as _},
@@ -57,8 +57,8 @@ struct Job {
 pub struct Pythons {
     root: PathBuf,
     sender: mpsc::Sender<Message>,
-    stops: RefCell<HashMap<u64, Arc<AtomicBool>>>,
-    children: RefCell<HashMap<u64, mpsc::Sender<io::Result<Exited>>>>,
+    stops: RefCell<BTreeMap<u64, Arc<AtomicBool>>>,
+    children: RefCell<BTreeMap<u64, mpsc::Sender<io::Result<Exited>>>>,
     next: Cell<u64>,
 }
 
@@ -131,7 +131,7 @@ impl Drop for Pythons {
         for stop in self.stops.get_mut().values() {
             stop.store(true, Ordering::Relaxed);
         }
-        for (_, reply) in self.children.get_mut().drain() {
+        for (_, reply) in std::mem::take(self.children.get_mut()) {
             let _ = reply.send(Err(io::Error::other(STOPPED)));
         }
     }

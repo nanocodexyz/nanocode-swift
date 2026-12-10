@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::BTreeMap,
     path::Path,
     sync::{
         Arc, Weak,
@@ -41,6 +41,10 @@ use crate::{
 pub struct Shared(Arc<SqliteSql>);
 
 impl Sql for Shared {
+    fn call_bound(&self) -> Option<Duration> {
+        None
+    }
+
     fn transaction<'a>(
         &'a self,
         operation: &'static str,
@@ -65,8 +69,13 @@ impl Storage {
         Ok(Self { sql, store })
     }
 
-    pub fn log(&self, scope: &str) -> Arc<SessionLog<Shared>> {
-        Arc::new(SessionLog::new(Arc::new(self.sql.clone()), scope))
+    pub async fn log(&self, scope: &str) -> Result<Arc<SessionLog<Shared>>, String> {
+        let migrated = SessionLog::migrate(&self.sql).await.map_err(text)?;
+        Ok(Arc::new(SessionLog::new(
+            Arc::new(self.sql.clone()),
+            scope,
+            &migrated,
+        )))
     }
 }
 
@@ -86,7 +95,7 @@ pub struct Session {
 }
 
 #[derive(Default)]
-pub struct Sessions(Atom<HashMap<String, Arc<Session>>>);
+pub struct Sessions(Atom<BTreeMap<String, Arc<Session>>>);
 
 impl Sessions {
     pub fn get(&self, id: &str) -> Result<Arc<Session>, String> {
@@ -96,6 +105,7 @@ impl Sessions {
     }
 
     fn insert(&self, session: Arc<Session>) -> Option<Arc<Session>> {
+        assert!(!session.id.is_empty(), "session id must not be empty");
         self.0
             .update(|sessions| sessions.insert(session.id.clone(), Arc::clone(&session)))
     }
@@ -339,8 +349,7 @@ pub async fn open(host: &Arc<Host>, config: Configuration) -> Result<Value, Stri
             thinking: thinking.unwrap_or_else(|| model.default_thinking()),
             service_tier: config.service_tier.unwrap_or_default(),
         });
-    let log = storage.log(&session_id);
-    log.migrate().await.map_err(text)?;
+    let log = storage.log(&session_id).await?;
     let (inbox, pump) = match TurnInbox::open(
         (*runtime).clone(),
         &storage.store,
@@ -413,8 +422,7 @@ async fn forked(
         }
         None => u64::MAX,
     };
-    let log = storage.log(&id);
-    log.migrate().await.map_err(text)?;
+    let log = storage.log(&id).await?;
     let mut after = 0;
     loop {
         let page = parent.inbox.log().page(after, 500).await.map_err(text)?;

@@ -1,4 +1,4 @@
-use std::{path::Path, thread};
+use std::{path::Path, thread, time::Duration};
 
 use rusqlite::{Connection, TransactionBehavior, types::ValueRef};
 use tokio::sync::{mpsc, oneshot};
@@ -103,6 +103,10 @@ impl SqliteSql {
 }
 
 impl Sql for SqliteSql {
+    fn call_bound(&self) -> Option<Duration> {
+        None
+    }
+
     fn transaction<'a>(
         &'a self,
         operation: &'static str,
